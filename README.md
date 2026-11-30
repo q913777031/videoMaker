@@ -253,6 +253,20 @@ python3 -m scarcity.build --publish    # 交付到 videos/scarcity/（成片、�
 | 07 | 余闲 | 为什么日程排满，一点意外就崩？ | 临时会议打乱日程 / St. John's 医院 |
 | 08 | 跳出稀缺 | 别靠意志力，靠设计 | 待办漏项 / Karlan 2016 提醒、Shah 2015 |
 
+## 名著普及：加缪《局外人》（单讲，纸片风 + 光效）
+
+```bash
+python3 -m stranger.build 01 --sheet   # 逐镜联系表
+python3 -m stranger.build              # 渲染到 out/stranger/ep01/
+python3 -m stranger.build --verify     # 核验成片
+python3 -m stranger.build --publish    # 交付到 videos/stranger/01_局外人/
+```
+
+《为什么上班上到最后，什么都无所谓了？》：从上班族“起床—地铁—工位—午饭—地铁—睡觉”的循环和麻木切入（改写自《西西弗神话》的“某一天，‘为什么’冒出来”），
+drop 处“局外人”落版；讲默尔索的“无所谓”、葬礼没哭与审判、加缪 1955 年序言“不肯演戏的人会被判刑”，照见职场面具；
+质疑段说明“荒诞≠躺平”并引入达乌德《默尔索案调查》的后殖民批评；结尾“要想象西西弗是幸福的”，片尾给一个今晚能做的小练习与关怀提示。
+复用阿德勒纸片引擎，专用元件见 `stranger/art.py`（通勤循环、职场面具、西西弗推石）。
+
 ## 读书科普系列：《亲密关系》10 讲（光效 + 钩子 + 恋爱日常版）
 
 ```bash
