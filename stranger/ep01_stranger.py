@@ -4,44 +4,17 @@
 """
 
 from adler import kit as K
-from adler.core import (W, Big, Bubble, Card, Custom, Fig, Glow, Icon, Label, Pops, Rays, Shot, Spark, Episode)
+from adler.core import Big, Bubble, Card, Custom, Fig, Glow, Icon, Label, Pops, Rays, Shot, Spark
 from scarcity import art as SA
 
 from . import art as A
+from .common import MYTH, NOVEL, end_shot, episode
 
 ACC = "#B5562E"
 GROUND = A.GROUND_Y
-BRAND = "Vibe知识大赏"
 TITLE = "为什么上班上到最后，什么都无所谓了？"
-TAGS = "#局外人 #加缪 #存在主义 #读书 #打工人 #人生意义"
-REFS = ["Camus, A. (1942). L'Étranger（《局外人》）.",
-        "Camus, A. (1942). Le Mythe de Sisyphe（《西西弗神话》）.",
+REFS = [NOVEL, MYTH,
         "Daoud, K. (2013).《默尔索案调查》."]
-
-
-def end_shot(refs, tip, care, bars=2) -> Shot:
-    """片尾：参考资料 + 今晚的小练习 + 关怀提示；最后一击落在原曲最后一个强拍。"""
-
-    def draw(g):
-        c = g.c
-        a = g.p(0, 0.5)
-        K.text(c, "参考资料", W / 2, 450, 48, "serif_black", K.INK, a)
-        K.seg(c, W / 2 - 60, 506, W / 2 + 60, 506, g.acc, 6, a)
-        y = 580
-        for i, r in enumerate(refs):
-            ai = g.p(0.5 + i * 0.5, 0.5)
-            for ln in K.wrap_lines(r, 32, 900, "sans_medium"):
-                K.text(c, ln, W / 2, y, 32, "sans_medium", K.INK2, ai)
-                y += 48
-            y += 22
-        ap = g.p(3, 0.5)
-        K.text(c, "今晚试试", W / 2, 960, 34, "sans_medium", K.INK3, ap)
-        for j, ln in enumerate(tip.split("|")):
-            K.text(c, ln, W / 2, 1040 + j * 76, 54, "serif_black", g.acc, ap)
-        K.text(c, care, W / 2, 1230, 30, "sans_medium", K.INK2, g.p(5, 0.5))
-
-    return Shot(bars, "", "参考资料", [], draw=draw, note="参考资料、小练习与关怀提示",
-                hits=[(0, "cymbal", 0.5, "片尾落版"), (4 * bars, "kick", 0.55, "原曲最后一击")])
 
 
 def build():
@@ -138,11 +111,9 @@ def build():
             Pops("要 想象|西西弗 是 【幸福】 的", 540, 500, 84, at=0, step=1),
             Spark(540, 840, at=6, sfx="clap"),
         ], text_beat=0, punch=0.025, note="回报：推石头的西西弗在笑"),
-        end_shot(REFS, "写下今天一件|不是演给别人看的事", "若长期麻木、失眠、提不起劲，请找专业人士聊聊"),
+        end_shot(1, REFS, "写下今天一件|不是演给别人看的事", "若长期麻木、失眠、提不起劲，请找专业人士聊聊"),
     ]
-    return Episode(1, "stranger", "局外人", TITLE, ACC, shots, refs=REFS, publish_title=f"{BRAND}｜{TITLE}",
-                   hashtags=TAGS, cover_title="上班上到最后|什么都【无所谓】了？", cover_sub="加缪《局外人》 · 名著普及",
-                   cover_shot=3, cover_t=1.6, land_shot=2, beat_punch=0.022, notes=[
+    return episode(1, "stranger", "局外人", TITLE, ACC, shots, REFS, "上班上到最后|什么都【无所谓】了？", [
                        "《局外人》（L'Étranger，1942）：默尔索为阿尔及尔一家公司的职员；开篇“今天，妈妈死了。也许是昨天，我不知道。”；"
                        "电报“母亡。明日葬。专此通知。”；老板提出调往巴黎、玛丽求婚、邻居雷蒙要交朋友，他都表示无所谓；"
                        "海滩烈日下开枪杀死一名阿拉伯人；庭审中检察官大谈他在葬礼上没哭、守灵时抽烟、次日与玛丽看喜剧片；被判死刑。",
@@ -153,4 +124,4 @@ def build():
                        "质疑：达乌德《默尔索案调查》（阿尔及利亚 2013 / 法国 2014，2015 年龚古尔首部小说奖）以被害者弟弟的视角为无名的阿拉伯人命名（穆萨），"
                        "是后殖民批评的代表。“荒诞≠放弃”为加缪在《西西弗神话》中的立场（反抗、自由、激情）。",
                        "职场面具、通勤循环为情境示意；片尾小练习为生活建议，非研究结论；长期麻木可能与倦怠或抑郁相关，提示寻求专业帮助。",
-                   ]).build()
+                   ], tags="#人生意义")
