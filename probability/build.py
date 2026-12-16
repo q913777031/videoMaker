@@ -17,10 +17,11 @@ from adler import build as B
 from adler import core
 from engine import audio
 
-core.SERIES.update(name="了不起的概率思维", count="1讲", prefix="概率思维", tagline="在不确定里做好判断")
+core.SERIES.update(name="了不起的概率思维", count="8讲", prefix="概率思维", tagline="在不确定里做好判断")
 B.PKG = "probability"
 B.OUT = B.ROOT / "out" / "probability"
-B.MODS = {"01": "ep01_uncertain"}
+B.MODS = {"01": "ep01_uncertain", "02": "ep02_bayes", "03": "ep03_risk", "04": "ep04_large",
+          "05": "ep05_cause", "06": "ep06_regress", "07": "ep07_markov", "08": "ep08_llm"}
 
 TAIL = 0.5
 

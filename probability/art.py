@@ -62,3 +62,322 @@ def weather(c, g, el_t, d):
             K.rr(c, 0, 0, 270, 100, 18, K.PAPER, 0.85 * ks)
             K.rr_stroke(c, 0, 0, 270, 100, 18, K.RED, 9, ks)
             K.text(c, "报错了？", 0, 0, 56, "serif_black", K.RED, ks)
+
+
+# ---------------------------------------------------------------- 互动小游戏
+
+def countdown(c, g, el_t, d):
+    """倒计时：从 n 数到 1，每个数占 step 拍，外圈随真实时间收缩；结束拍弹出 end_text 红牌。"""
+    n0, step = d.get("n", 3), d.get("step", 2)
+    b0 = d.get("b0", 0)
+    b_end = b0 + n0 * step
+    if g.since(b_end) >= 0:
+        dt = g.since(b_end)
+        sc = 1 + 0.5 * (1 - ease_out(clamp01(dt / 0.2)))
+        txt = d.get("end_text", "时间到！")
+        w = K.text_w(txt, 80, "serif_black") + 120
+        with K.at(c, 0, 0, -4, sc):
+            K.rr(c, 0, 0, w, 140, 70, K.RED)
+            K.text(c, txt, 0, 0, 80, "serif_black", K.PAPER)
+        return
+    if g.since(b0) < 0:
+        return
+    span = max(1e-6, g.b(b0 + step) - g.b(b0))
+    n = n0 - int(max(0, min(n0 - 1, g.since(b0) // span)))
+    k = clamp01(g.since(b0) / max(1e-6, g.b(b_end) - g.b(b0)))
+    r = d.get("r", 92)
+    K.dot(c, 0, 0, r, K.PAPER)
+    K.ring(c, 0, 0, r, K.LINE, 14)
+    K.ring(c, 0, 0, r, K.RED if n == 1 else g.acc, 14, 1, 1 - k)
+    sc = 1 + 0.35 * (1 - ease_out(clamp01(g.since(b0 + (n0 - n) * step) / 0.18)))
+    with K.at(c, 0, 0, 0, sc):
+        K.text(c, str(n), 0, 0, r * 1.3, "black", K.RED if n == 1 else K.INK)
+
+
+def options(c, g, el_t, d):
+    """选项卡：items [文字...] 第 b0+i 拍依次弹出（横排）；pick 拍起正确项 right 放大发光并打勾，其余变暗。"""
+    items = d["items"]
+    n = len(items)
+    w = d.get("w", 280)
+    gap = d.get("gap", 30)
+    right = d.get("right", 0)
+    picked = g.since(d.get("pick", 999)) >= 0
+    for j, txt in enumerate(items):
+        x = (j - (n - 1) / 2) * (w + gap)
+        st = fx.word_pop(g.since(d.get("b0", 0) + j))
+        if st is None:
+            continue
+        a, s_, _ = st
+        sc = s_
+        if picked:
+            sc *= 1.12 if j == right else 0.9
+            a *= 1 if j == right else 0.4
+            if j == right:
+                fx.glow(c, x, 0, w, K.GOLD, 0.35 + 0.2 * g.pulse(5))
+        col = d.get("colors", [g.acc] * n)[j]
+        with K.at(c, x, 0, (-3, 2, -2, 3)[j % 4], sc):
+            K.card(c, 0, 0, w, d.get("h", 220), col, a, r=30)
+            size = min(d.get("size", 76), d.get("size", 76) * (w - 40) / max(1, K.text_w(txt, d.get("size", 76), "black")))
+            K.text(c, txt, 0, 0, size, "black", K.PAPER, a)
+        if picked and j == right:
+            k = clamp01(g.since(d["pick"]) / 0.3)
+            K.icon(c, "check", x + w / 2 - 20, -d.get("h", 220) / 2 + 10, 100 * (0.6 + 0.4 * ease_out(k)), K.GREEN, k, 0.5)
+
+
+# ---------------------------------------------------------------- 图示
+
+def dots(c, g, el_t, d):
+    """点阵（人 / 天 / 次）：n 个点按 cols 列排开，第 b0 拍起逐行淡入；
+    groups [(拍, 起始序号, 个数, 颜色)] 在该拍把对应点染色并弹一下；box [(拍, 起, 个数, 文字)] 画虚线框标注。"""
+    n, cols = d["n"], d["cols"]
+    r = d.get("r", 10)
+    gap = d.get("gap", 2.6 * r)
+    rows = (n + cols - 1) // cols
+    x0 = -(cols - 1) * gap / 2
+    y0 = -(rows - 1) * gap / 2
+    base = d.get("color", K.LINE)
+    fill = [base] * n
+    pop = [0.0] * n
+    for b, i0, cnt, col in d.get("groups", ()):
+        dt = g.since(b)
+        if dt < 0:
+            continue
+        for i in range(i0, min(n, i0 + cnt)):
+            fill[i] = col
+            pop[i] = max(pop[i], 1 - clamp01(dt / 0.35))
+    appear = d.get("b0", 0)
+    for i in range(n):
+        rw, cl = divmod(i, cols)
+        a = clamp01((g.since(appear) - rw * d.get("row_dt", 0.02)) / 0.25)
+        if a <= 0:
+            continue
+        x, y = x0 + cl * gap, y0 + rw * gap
+        rr = r * (1 + 0.6 * pop[i])
+        if d.get("shape") == "fig":
+            K.dot(c, x, y - rr * 0.55, rr * 0.45, fill[i], a)
+            K.rr(c, x, y + rr * 0.35, rr * 1.1, rr * 1.0, rr * 0.4, fill[i], a)
+        else:
+            K.dot(c, x, y, rr, fill[i], a)
+    for b, i0, cnt, txt in d.get("box", ()):
+        k = clamp01(g.since(b) / 0.35)
+        if k <= 0:
+            continue
+        r0, r1 = i0 // cols, (i0 + cnt - 1) // cols
+        c0 = i0 % cols if r0 == r1 else 0
+        c1 = (i0 + cnt - 1) % cols if r0 == r1 else cols - 1
+        bx = x0 + (c0 + c1) / 2 * gap
+        by = y0 + (r0 + r1) / 2 * gap
+        bw = (c1 - c0) * gap + 2.4 * r
+        bh = (r1 - r0) * gap + 2.4 * r
+        K.rr_stroke(c, bx, by, bw, bh, r, K.RED, 5, k, dash=(14, 8))
+        if txt:
+            K.pill(c, bx, by - bh / 2 - 34, txt, 32, K.RED, K.PAPER, k)
+
+
+def bars(c, g, el_t, d):
+    """柱状图：items [(标签, 数值, 颜色, 入场拍)]，柱子在入场拍起 0.5 秒长到位并标数值；vmax 为满高；fmt 数值格式。"""
+    items = d["items"]
+    w, h = d.get("w", 760), d.get("h", 460)
+    n = len(items)
+    bw = d.get("bw", min(160, w / n * 0.6))
+    vmax = d.get("vmax", max(it[1] for it in items))
+    base = h / 2
+    K.seg(c, -w / 2, base, w / 2, base, K.INK2, 6)
+    if d.get("ref") is not None:
+        y = base - h * d["ref"] / vmax
+        K.seg(c, -w / 2, y, w / 2, y, K.INK3, 4, 0.8)
+        if d.get("ref_label"):
+            K.text(c, d["ref_label"], w / 2 - 10, y - 30, 30, "sans_medium", K.INK3, 0.9, "right")
+    for i, item in enumerate(items):
+        lab, v, col, b = item[:4]
+        x = -w / 2 + (i + 0.5) * w / n
+        K.text(c, lab, x, base + 50, d.get("lsize", 36), "sans_medium", K.INK)
+        k = ease_out(clamp01(g.since(b) / 0.5))
+        if k <= 0:
+            continue
+        bh = max(6, h * v / vmax) * k
+        K.rr(c, x, base - bh / 2, bw, bh, 10, col)
+        vt = item[4] if len(item) > 4 else d.get("fmt", "{:.0f}%").format(v * k)
+        K.text(c, vt, x, base - bh - 40, d.get("vsize", 46), "black", col, k)
+
+
+def coin(c, x, y, s, face, alpha=1.0, flip=1.0):
+    """硬币：face 为“正”或“反”；flip ∈ [0,1] 为翻面进度（压扁），用于抛起动画。"""
+    sy = max(0.05, abs(math.cos(flip * math.pi * 3)))
+    with K.at(c, x, y, 0, 1, sy):
+        K.dot(c, 0, 0, s / 2, "#C9962E", alpha)
+        K.dot(c, 0, 0, s / 2 * 0.82, K.GOLD, alpha)
+        if sy > 0.4:
+            K.text(c, face, 0, 0, s * 0.48, "serif_black", K.PAPER, alpha)
+
+
+def coins(c, g, el_t, d):
+    """一排硬币：seq 为结果串（“正反…”），第 b0 + i*step 拍抛起落定；cols 换行；ask 拍起末尾出现问号硬币。"""
+    seq = d["seq"]
+    s = d.get("s", 120)
+    cols = d.get("cols", 5)
+    gap = s * 1.25
+    b0, step = d.get("b0", 0), d.get("step", 1)
+    total = len(seq) + (1 if d.get("ask") is not None else 0)
+    for i in range(total):
+        rw, cl = divmod(i, cols)
+        in_row = min(cols, total - rw * cols)
+        x = (cl - (in_row - 1) / 2) * gap
+        y = rw * gap * 1.05
+        if i == len(seq):
+            k = clamp01(g.since(d["ask"]) / 0.3)
+            if k > 0:
+                fx.glow(c, x, y, s * 1.2, K.GOLD, 0.3 + 0.2 * g.pulse(5))
+                K.dot(c, x, y, s / 2 * (0.6 + 0.4 * ease_out(k)), g.acc, k)
+                K.text(c, "?", x, y, s * 0.6, "black", K.PAPER, k)
+            continue
+        dt = g.since(b0 + i * step)
+        if dt < -0.3:
+            continue
+        if dt < 0:
+            u = 1 + dt / 0.3
+            coin(c, x, y - 160 * math.sin(u * math.pi), s, seq[i], u, u)
+        else:
+            coin(c, x, y, s, seq[i])
+
+
+def freq_curve(c, g, el_t, d):
+    """“正面占比”随抛掷次数变化的折线：确定性伪随机序列（seed），第 b0→b1 拍逐渐画完；虚线为 50%。"""
+    import random
+
+    rnd = random.Random(d.get("seed", 7))
+    n = d.get("n", 1000)
+    heads, ys = 0, []
+    for i in range(n):
+        heads += rnd.random() < 0.5
+        ys.append(heads / (i + 1))
+    w, h = d.get("w", 820), d.get("h", 520)
+    K.rr(c, 0, 0, w + 60, h + 120, 26, K.PAPER)
+    K.seg(c, -w / 2, h / 2, w / 2, h / 2, K.INK2, 5)
+    K.seg(c, -w / 2, -h / 2, -w / 2, h / 2, K.INK2, 5)
+    ymid = 0
+    K.rr_stroke(c, 0, ymid, w, 0.1, 0, K.INK3, 4, 1, dash=(16, 10))
+    K.text(c, "50%", -w / 2 - 10, ymid, 30, "sans_medium", K.INK2, 1, "right")
+    K.text(c, d.get("xlabel", "抛掷次数 →"), w / 2, h / 2 + 40, 30, "sans_medium", K.INK2, 1, "right")
+    p = clamp01(g.span(d.get("b0", 0), d.get("b1", 8)))
+    m = max(2, int(n * p))
+    path = skia.Path()
+    for i in range(m):
+        x = -w / 2 + w * math.log(i + 1) / math.log(n)
+        y = ymid - (ys[i] - 0.5) * h * 1.6
+        y = max(-h / 2, min(h / 2, y))
+        (path.lineTo if i else path.moveTo)(x, y)
+    c.drawPath(path, K.paint(g.acc, 1, stroke=7))
+    K.text(c, f"正面 {ys[m - 1] * 100:.0f}%", w / 2 - 20, -h / 2 + 10, 44, "black", g.acc, 1, "right")
+
+
+def scatter(c, g, el_t, d):
+    """散点图：pts [(x, y)]（0–1 归一）在 b0 起每 step 拍出现一批；line 拍起画趋势线；labels 坐标轴名。"""
+    w, h = d.get("w", 760), d.get("h", 560)
+    K.rr(c, 0, 0, w + 80, h + 120, 26, K.PAPER)
+    K.seg(c, -w / 2, h / 2, w / 2, h / 2, K.INK2, 5)
+    K.seg(c, -w / 2, -h / 2, -w / 2, h / 2, K.INK2, 5)
+    xl, yl = d.get("labels", ("", ""))
+    K.text(c, xl, w / 2, h / 2 + 42, 32, "sans_medium", K.INK2, 1, "right")
+    K.text(c, yl, -w / 2 + 10, -h / 2 - 30, 32, "sans_medium", K.INK2, 1, "left")
+    pts = d["pts"]
+    b0, per = d.get("b0", 0), d.get("per", 0.25)
+    for i, (px, py) in enumerate(pts):
+        k = clamp01(g.since(b0 + i * per) / 0.25)
+        if k <= 0:
+            continue
+        K.dot(c, -w / 2 + px * w, h / 2 - py * h, 14 * (0.5 + 0.5 * ease_out(k)), g.acc, k)
+    if d.get("line") is not None:
+        k = clamp01(g.since(d["line"]) / 0.6)
+        if k > 0:
+            (x0, y0), (x1, y1) = d.get("trend", ((0.05, 0.1), (0.95, 0.9)))
+            K.seg(c, -w / 2 + x0 * w, h / 2 - y0 * h, -w / 2 + x1 * w, h / 2 - y1 * h, K.RED, 8, 0.9, ease_out(k))
+
+
+def report(c, g, el_t, d):
+    """体检报告纸：几行指标横线，stamp 拍起出现红色“阳性”印章；scale 整体缩放。"""
+    with K.at(c, 0, 0, 0, d.get("scale", 1.0)):
+        _report(c, g, d)
+
+
+def _report(c, g, d):
+    w, h = 460, 560
+    K.card(c, 0, 0, w, h, K.PAPER, 1, r=18, accent=g.acc)
+    K.text(c, d.get("title", "体检报告"), 0, -h / 2 + 70, 48, "serif_black", K.INK)
+    for i in range(5):
+        y = -h / 2 + 150 + i * 62
+        K.seg(c, -w / 2 + 40, y, w / 2 - 140, y, K.LINE, 10)
+        K.rr(c, w / 2 - 80, y, 60, 22, 10, K.RED if i == 2 else K.GREEN, 0.8)
+    st = d.get("stamp")
+    if st is not None and g.since(st) >= 0:
+        ks = clamp01(g.since(st) / 0.16)
+        with K.at(c, 60, 150, -14, 1.6 - 0.6 * ease_in(ks)):
+            K.rr(c, 0, 0, 240, 110, 18, K.PAPER, 0.85 * ks)
+            K.rr_stroke(c, 0, 0, 240, 110, 18, K.RED, 9, ks)
+            K.text(c, d.get("stamp_text", "阳性"), 0, 0, 64, "serif_black", K.RED, ks)
+
+
+def phone_screen(c, g, el_t, d):
+    """手机屏幕：标题栏 + 若干行消息/新闻（lines [(拍, 文字, 是否高亮)]），每行在其拍弹出。"""
+    w, h = d.get("w", 520), d.get("h", 760)
+    K.card(c, 0, 0, w, h, K.DARK, 1, r=48)
+    K.rr(c, 0, 0, w - 30, h - 30, 36, K.PAPER)
+    K.text(c, d.get("title", ""), 0, -h / 2 + 70, 42, "sans_medium", K.INK)
+    K.seg(c, -w / 2 + 30, -h / 2 + 112, w / 2 - 30, -h / 2 + 112, K.LINE, 3)
+    y = -h / 2 + 190
+    for b, txt, hi in d["lines"]:
+        st = fx.word_pop(g.since(b))
+        if st is None:
+            continue
+        a, s_, _ = st
+        lines = K.wrap_lines(txt, 40, w - 110, "sans_medium")
+        bh = 56 * len(lines) + 34
+        with K.at(c, 0, y + bh / 2, 0, s_):
+            K.rr(c, 0, 0, w - 80, bh, 20, (g.acc if hi else "#EDE5D8"), a)
+            for j, ln in enumerate(lines):
+                K.text(c, ln, 0, -bh / 2 + 45 + j * 56, 40, "sans_medium", K.PAPER if hi else K.INK, a)
+        y += bh + 24
+
+
+def chain(c, g, el_t, d):
+    """词链：words [(拍, 词)] 横向依次弹出并用箭头相连；cands [(拍, 词, 概率)] 在最后一个词右侧列出候选及概率条。"""
+    words = d["words"]
+    gap = d.get("gap", 70)
+    size = d.get("size", 64)
+    ws = [K.text_w(w, size, "serif_black") + 60 for _, w in words]
+    total = sum(ws) + gap * (len(ws) - 1)
+    x = -total / 2
+    y = d.get("y0", 0)
+    for i, ((b, w), bw) in enumerate(zip(words, ws)):
+        st = fx.word_pop(g.since(b))
+        cx = x + bw / 2
+        if st is not None:
+            a, s_, _ = st
+            if i:
+                K.arrow(c, (x - gap + 8, y), (x - 8, y), K.INK2, 7, a, 1, 0, 20)
+            with K.at(c, cx, y, 0, s_):
+                K.rr(c, 0, 0, bw, size * 1.6, 22, g.acc if i == len(words) - 1 and d.get("hi_last") else K.PAPER, a)
+                K.rr_stroke(c, 0, 0, bw, size * 1.6, 22, g.acc, 5, a)
+                K.text(c, w, 0, 0, size, "serif_black",
+                       K.PAPER if i == len(words) - 1 and d.get("hi_last") else K.INK, a)
+        x += bw + gap
+    cands = d.get("cands", ())
+    for j, (b, w, p) in enumerate(cands):
+        k = clamp01(g.since(b) / 0.4)
+        if k <= 0:
+            continue
+        yy = d.get("cy", 240) + j * 110
+        K.text(c, w, -300, yy, 54, "serif_black", K.INK, k, "right")
+        bw = 460 * p * ease_out(k)
+        K.rr(c, -260 + bw / 2, yy, max(8, bw), 64, 14, g.acc if j == 0 else K.INK3, k)
+        K.text(c, f"{p * 100:.0f}%", -230 + bw, yy, 42, "black", g.acc if j == 0 else K.INK2, k, "left")
+
+
+def chocolate(c, x, y, s, alpha=1.0, rot=0.0):
+    """巧克力板：深棕底 + 3×2 方格，右上角撕开一角锡纸。"""
+    with K.at(c, x, y, rot):
+        K.rr(c, 0, 0, s, s * 0.62, s * 0.06, "#5A3424", alpha)
+        for i in range(3):
+            for j in range(2):
+                K.rr(c, (i - 1) * s * 0.3, (j - 0.5) * s * 0.27, s * 0.25, s * 0.22, s * 0.03, "#7A4A33", alpha)
+        K.poly(c, [(s * 0.2, -s * 0.31), (s * 0.5, -s * 0.31), (s * 0.5, -s * 0.05)], "#D8D8D8", alpha)
