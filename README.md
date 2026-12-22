@@ -6,6 +6,16 @@
 
 《他连续赢了10次，然后开始教你成功》，约 66 秒，见 [`survivor/`](survivor/README.md)；成片与字幕在 `survivor/deliverables/`。
 
+## 竖屏互动短视频：《你刚刚记错了一个词》（虚假记忆）
+
+一拍一词放完 10 个词，再问“有没有【睡觉】”，音乐 drop 处揭晓。约 63 秒、无旁白，复用阿德勒纸片引擎，在第 28 小节的实测强拍收尾。
+
+```bash
+python3 -m false_memory.build            # 渲染到 out/false_memory/ep01/
+python3 -m false_memory.build --verify   # 核验
+python3 -m false_memory.build --publish  # 交付到 videos/false_memory/
+```
+
 ## 竖屏短视频：《设计你的人生》
 
 ```bash
