@@ -4,9 +4,9 @@ from adler import kit as K
 from adler.core import Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip
+from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#7A5BA6"
+ACC = neon_acc(3, "#7A5BA6")
 REFS = [BOOK, "Gigerenzer et al. (2007). Helping doctors and patients make sense of health statistics. PSPI.",
         "Furedi (1999). The public health implications of the 1995 ‘pill scare’. Human Reproduction Update."]
 OPTS = ["风险+100%", "7000人里多1人"]

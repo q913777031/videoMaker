@@ -6,9 +6,9 @@ from adler import kit as K
 from adler.core import Arrow, Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip
+from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#8A5A3C"
+ACC = neon_acc(5, "#8A5A3C")
 REFS = [BOOK, "Messerli (2012). Chocolate consumption, cognitive function, and Nobel laureates. NEJM.",
         "Maurage, Heeren & Pesenti (2013). Does chocolate consumption really boost Nobel award chances? J. Nutrition."]
 

@@ -4,9 +4,9 @@ from adler import kit as K
 from adler.core import Bubble, Card, Counter, Custom, Fig, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip
+from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#C0504D"
+ACC = neon_acc(2, "#C0504D")
 REFS = [BOOK, "Gigerenzer et al. (2007). Helping doctors and patients make sense of health statistics. PSPI."]
 OPTS = ["90%", "50%", "10%"]
 

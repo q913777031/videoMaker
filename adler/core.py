@@ -601,6 +601,10 @@ def bg_image(accent: str) -> skia.Image:
         return _BG_IMG[accent]
     import cv2
 
+    if K.NEON:
+        _BG_IMG[accent] = _neon_bg(accent)
+        return _BG_IMG[accent]
+
     rng = np.random.default_rng(11)
     base = np.array(gfx.rgb(K.BG), np.float32)
     img = np.ones((H, W, 3), np.float32) * base
@@ -619,6 +623,44 @@ def bg_image(accent: str) -> skia.Image:
     rgba = np.dstack([np.clip(img, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)])
     _BG_IMG[accent] = skia.Image.fromarray(rgba, colorType=skia.kRGBA_8888_ColorType)
     return _BG_IMG[accent]
+
+
+def _neon_bg(accent: str) -> skia.Image:
+    """霓虹底：深紫渐变 + 远处城市光点 + 强调色与洋红光斑 + 透视网格地面（只占底部、很淡）+ 暗角。"""
+    import cv2
+
+    rng = np.random.default_rng(7)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    top, mid, bot = (np.array(gfx.rgb(x), np.float32) for x in ("#07051A", "#140A38", "#22093A"))
+    k = (yy / H)[..., None]
+    img = np.where(k < 0.6, top + (mid - top) * (k / 0.6), mid + (bot - mid) * ((k - 0.6) / 0.4))
+    for cx, cy, sx, sy, colr, a in ((W * 0.85, H * 0.2, 0.55, 0.2, accent, 0.22), (W * 0.1, H * 0.62, 0.5, 0.18, "#FF3FA8", 0.14),
+                                     (W * 0.5, H * 0.9, 0.8, 0.12, "#38F3FF", 0.10)):
+        blob = np.exp(-(((xx - cx) / (W * sx)) ** 2 + ((yy - cy) / (H * sy)) ** 2))[..., None]
+        img = img * (1 - a * blob) + np.array(gfx.rgb(colr), np.float32) * a * blob
+    for _ in range(260):
+        x, y = rng.integers(0, W), rng.integers(0, int(H * 0.75))
+        img[y:y + 2, x:x + 2] += rng.uniform(25, 70)
+    hz = H * 0.82
+    grid = np.zeros((H, W), np.float32)
+    for i in range(1, 14):
+        y = int(hz + (H - hz) * (i / 13) ** 1.8)
+        if y < H:
+            grid[max(0, y - 1):y + 1, :] = 1
+    for i in range(-16, 17):
+        x0 = W / 2 + i * 34
+        x1 = W / 2 + i * 260
+        ys = np.arange(int(hz), H)
+        xs = (x0 + (x1 - x0) * (ys - hz) / (H - hz)).astype(int)
+        ok = (xs >= 0) & (xs < W)
+        grid[ys[ok], xs[ok]] = 1
+    grid = cv2.GaussianBlur(grid, (0, 0), 1.2) * np.clip((yy - hz) / (H - hz), 0, 1)
+    img += grid[..., None] * np.array(gfx.rgb("#FF3FA8"), np.float32) * 0.35
+    r = np.hypot((xx - W / 2) / (W * 0.8), (yy - H * 0.46) / (H * 0.62))
+    img *= 1 - 0.45 * (np.clip(r - 0.5, 0, 1) ** 1.4)[..., None]
+    img += rng.normal(0, 1.6, (H, W)).astype(np.float32)[..., None]
+    rgba = np.dstack([np.clip(img, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)])
+    return skia.Image.fromarray(rgba, colorType=skia.kRGBA_8888_ColorType)
 
 
 TAG_COLORS = {

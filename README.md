@@ -304,6 +304,8 @@ python3 -m sapiens.build --publish    # 交付到 videos/sapiens/（成片、封
 
 ## 读书科普系列：《了不起的概率思维》8 讲（光效 + 钩子 + 上班族日常版）
 
+画面为**霓虹赌桌主题**：`probability/__init__.py` 在导入引擎前设 `ADLER_THEME=neon`，`adler/kit.py` 换成深夜配色、黑体、霓虹描边与发光字，`adler/core.py` 换成霓虹网格背景；阿德勒系列不设该变量，仍是纸片风。四种风格的 10 秒样片在 `probability/styles/`。
+
 ```bash
 python3 -m probability.build                    # 渲染全部 8 讲到 out/probability/epXX/
 python3 -m probability.build 02 --sheet         # 逐镜联系表

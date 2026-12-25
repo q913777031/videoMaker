@@ -7,8 +7,18 @@ BOOK = "项舒杨（2026）.《了不起的概率思维：从贝叶斯到大语�
 TAGS = "#了不起的概率思维 #概率 #思维方式 #读书 #打工人"
 
 
+NEON_ACC = ["#38C6FF", "#FF4D8D", "#B47CFF", "#FFB23D", "#FF7A45", "#2FF3D0", "#7CFF5A", "#6E8BFF"]
+
+
+def neon_acc(no: int, paper: str) -> str:
+    """本讲强调色：霓虹主题取霓虹色板，纸片主题保持原色。"""
+    import adler.kit as K
+    return NEON_ACC[(no - 1) % len(NEON_ACC)] if K.NEON else paper
+
+
 def episode(no, key, concept, title, acc, shots, refs, cover_title, notes, tags="", land_shot=2) -> Episode:
-    """统一发布标题（Vibe知识大赏｜片名）、话题与封面取景（drop 镜头）。"""
+    """统一发布标题（Vibe知识大赏｜片名）、话题与封面取景（drop 镜头）；霓虹主题下强调色换成霓虹色。"""
+    acc = neon_acc(no, acc)
     return Episode(no, key, concept, title, acc, shots, refs=refs, publish_title=f"{BRAND}｜{title}",
                    hashtags=f"{TAGS} {tags}".strip(), cover_title=cover_title, cover_sub=f"概率思维 · {concept}",
                    cover_shot=3, cover_t=1.6, notes=notes, land_shot=land_shot, beat_punch=0.022).build()

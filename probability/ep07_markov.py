@@ -4,9 +4,9 @@ from adler import kit as K
 from adler.core import Arrow, Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip
+from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#4C7A3D"
+ACC = neon_acc(7, "#4C7A3D")
 REFS = [BOOK, "Hayes (2013). First links in the Markov chain. American Scientist."]
 CANDS = [(2, "回家", 0.42), (3, "了", 0.31), (4, "吃饭", 0.18)]
 

@@ -4,9 +4,9 @@ from adler import kit as K
 from adler.core import Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip
+from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#D08B2E"
+ACC = neon_acc(4, "#D08B2E")
 REFS = [BOOK, "Croson & Sundali (2005). The gambler's fallacy and the hot hand. J. Risk and Uncertainty."]
 OPTS = ["正面", "反面", "一样"]
 

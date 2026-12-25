@@ -4,9 +4,9 @@ from adler import kit as K
 from adler.core import Bubble, Card, Counter, Custom, Fig, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, drop, episode, quote, slam, tip
+from .common import BOOK, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#3E7CB1"
+ACC = neon_acc(1, "#3E7CB1")
 REFS = [BOOK, "Gigerenzer et al. (2005). “A 30% chance of rain tomorrow”. Risk Analysis.",
         "Murphy & Winkler (1977). Reliability of subjective probability forecasts. Applied Statistics."]
 

@@ -4,9 +4,9 @@ from adler import kit as K
 from adler.core import Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip
+from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#5B5FC7"
+ACC = neon_acc(8, "#5B5FC7")
 REFS = [BOOK, "Shannon (1951). Prediction and entropy of printed English. BSTJ.",
         "Kalai, Nachum, Vempala & Zhang (2025). Why language models hallucinate. arXiv."]
 

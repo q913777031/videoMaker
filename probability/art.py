@@ -333,7 +333,7 @@ def phone_screen(c, g, el_t, d):
         lines = K.wrap_lines(txt, 40, w - 110, "sans_medium")
         bh = 56 * len(lines) + 34
         with K.at(c, 0, y + bh / 2, 0, s_):
-            K.rr(c, 0, 0, w - 80, bh, 20, (g.acc if hi else "#EDE5D8"), a)
+            K.rr(c, 0, 0, w - 80, bh, 20, (g.acc if hi else K.LINE), a)
             for j, ln in enumerate(lines):
                 K.text(c, ln, 0, -bh / 2 + 45 + j * 56, 40, "sans_medium", K.PAPER if hi else K.INK, a)
         y += bh + 24

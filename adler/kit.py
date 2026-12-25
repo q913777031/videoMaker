@@ -6,6 +6,7 @@
 
 import functools
 import math
+import os
 from contextlib import contextmanager
 
 import numpy as np
@@ -32,6 +33,17 @@ GOLD = "#E3A33B"
 RED = "#D9593A"
 GREEN = "#5E9A6A"
 SHADOW = "#2A2218"
+
+# 主题：paper（默认，暖白纸片）/ neon（霓虹赌桌：深夜底、亮字、霓虹描边）。在导入本模块前设 ADLER_THEME。
+THEME = os.environ.get("ADLER_THEME", "paper")
+NEON = THEME == "neon"
+if NEON:
+    BG, PAPER, INK, INK2, INK3, LINE = "#0B0722", "#1A1442", "#F4F1FF", "#B4AEE0", "#77709F", "#3A3270"
+    HERO, OTHER, OTHER2, OTHER3, DARK = "#38C6FF", "#C9A2FF", "#7FA8D9", "#FF8F6B", "#6A6FA8"
+    GOLD, RED, GREEN, SHADOW = "#FFC83D", "#FF4D6D", "#3DFFA0", "#000000"
+NEON_EDGE = "#7B6CFF"
+if NEON:      # 霓虹主题统一用黑体：宋体系字体映射到思源黑体（量宽与绘制同源，排版不乱）
+    gfx.FONT_FILES = {**gfx.FONT_FILES, "serif": gfx.FONT_FILES["bold"], "serif_black": gfx.FONT_FILES["black"]}
 
 
 def col(c, a: float = 1.0) -> int:
@@ -270,6 +282,9 @@ def confetti(c, x, y, dt, colors, n=26, seed=3, spread=1.0, alpha=1.0):
 
 def text(c, s, x, y, size, font="serif", color=INK, alpha=1.0, align="center", **kw) -> float:
     """单行文字，y 为视觉中线；返回宽度。"""
+    if NEON and size >= 56 and not kw.get("glow"):
+        kw.pop("shadow", None)
+        kw["glow"] = (color, size * 0.14)
     return gfx.draw_text(c, s, x, y, size, font, color, alpha, align, **kw)
 
 
@@ -559,6 +574,10 @@ def card(c, x, y, w, h, fill=PAPER, alpha=1.0, r=22, lift=1.0, rot=0.0, scale=1.
     with at(c, x, y, rot, scale):
         with paper(c, alpha, lift, skia.Rect.MakeXYWH(-w, -h, 2 * w, 2 * h)):
             rr(c, 0, 0, w, h, r, fill)
+            if NEON:
+                edge = accent or (NEON_EDGE if fill == PAPER else mix(fill, "#FFFFFF", 0.35))
+                c.drawRoundRect(skia.Rect.MakeXYWH(-w / 2, -h / 2, w, h), r, r, paint(edge, 0.55, 7, 9))
+                rr_stroke(c, 0, 0, w - 2, h - 2, r, edge, 3)
             if accent:
                 c.save()
                 c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-w / 2, -h / 2, w, h), r, r), doAntiAlias=True)

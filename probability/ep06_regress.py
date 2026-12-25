@@ -4,9 +4,9 @@ from adler import kit as K
 from adler.core import Bubble, Card, Counter, Custom, Fig, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip
+from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
 
-ACC = "#2F8A8A"
+ACC = neon_acc(6, "#2F8A8A")
 REFS = [BOOK, "Kahneman (2011). Thinking, Fast and Slow, ch.17.",
         "Galton (1886). Regression towards mediocrity in hereditary stature."]
 MONTHS = [("1月", 78), ("2月", 95), ("3月", 81), ("4月", 58), ("5月", 76)]
