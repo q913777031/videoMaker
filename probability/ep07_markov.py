@@ -4,11 +4,13 @@ from adler import kit as K
 from adler.core import Arrow, Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, ask, drop, episode, quote, slam, tip, chip_hits, neon_acc
 
 ACC = neon_acc(7, "#4C7A3D")
 REFS = [BOOK, "Hayes (2013). First links in the Markov chain. American Scientist."]
 CANDS = [(2, "回家", 0.42), (3, "了", 0.31), (4, "吃饭", 0.18)]
+
+CHIPS = [(5, 0), (6, 1), (7, 0), (8, 2), (9, 0), (10, 1)]      # 押注多少大致对应候选概率 42/31/18（示意）
 
 
 def build():
@@ -17,11 +19,11 @@ def build():
             Custom(A.chain, x=540, y=900, at=0, enter="none", words=[(1, "今天"), (3, "天气"), (5, "真好")], hi_last=True),
         ], hits=[(1, "wood_low", 0.6, "今天"), (3, "wood_low", 0.6, "天气"), (5, "ding", 0.8, "真好")],
             note="钩子：输入法连续联想"),
-        Shot(4, "猜猜下一个词|输入法也在猜", "互动小游戏", [
-            Custom(A.chain, x=540, y=560, at=0, enter="none", words=[(0, "下班")], cands=CANDS, cy=200),
-            Pops("下一个 词 是 【啥】？", 540, 1180, 66, at=8, step=1),
-        ], hits=[(0, "wood_low", 0.7, "下班"), (2, "wood_high", 0.7, "回家"), (3, "wood_high", 0.7, "了"),
-                 (4, "wood_high", 0.7, "吃饭")], punch=0.02, note="候选词与概率（示意）"),
+        Shot(4, "猜猜下一个词|输入法也在猜", "互动下注", [
+            Custom(A.chain, x=540, y=470, at=0, enter="none", words=[(0, "下班")]),
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=["回家", "了", "吃饭"], b0=2, chips=CHIPS, close=12),
+        ], hits=[(0, "wood_low", 0.7, "下班")] + chip_hits(CHIPS) + [(12, "kick", 0.9, "封盘")], flashes=[12],
+            shake=[(12, 12.0)], punch=0.02, note="下注下一个词（筹码多少按候选概率示意）"),
         Shot(2, "它只看了|你上一个词", "互动小游戏", [
             Custom(A.chain, x=540, y=640, at=0, enter="none", words=[(-9, "下班"), (0, "回家")], hi_last=True),
             Pops("只 看 【上一个】", 540, 1000, 90, at=2, step=1),

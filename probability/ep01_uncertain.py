@@ -4,7 +4,7 @@ from adler import kit as K
 from adler.core import Bubble, Card, Counter, Custom, Fig, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, chip_hits, drop, episode, quote, slam, tip, neon_acc
 
 ACC = neon_acc(1, "#3E7CB1")
 REFS = [BOOK, "Gigerenzer et al. (2005). “A 30% chance of rain tomorrow”. Risk Analysis.",
@@ -31,6 +31,8 @@ def _days(c, g, t, d):
     if g.since(12) >= 0:
         K.pill(c, 0, 330, "10 次里约 7 次下雨", 46, K.RED, K.PAPER, A.clamp01(g.since(12) / 0.3))
 
+CHIPS1 = [(3, 0), (4, 1), (5, 0), (6, 0)]
+
 
 def build():
     shots = [
@@ -41,11 +43,12 @@ def build():
             Label("结果：没下雨", 540, 1235, 46, at=4, fill=K.RED),
         ], hits=[(0, "kick", 0.7, "开场"), (6, "rim", 1.0, "盖章：报错了？")], punch=0.025, flashes=[0],
             shake=[(6, 10.0)], note="钩子：70% 却是晴天，预报错了吗"),
-        Shot(2, "看到最后|你会读懂这个70%", "开放回路", [
-            Icon("question", 540, 720, 300, color=ACC, at=0, sfx="tom"),
-            Spark(540, 720, at=0),
-            Pops("70% 到底 在说 【什么】？", 540, 1050, 72, at=2, step=1),
-        ], text_beat=0, note="许诺结尾揭晓 70% 的真正含义"),
+        Shot(2, "看到最后|你会读懂这个70%", "互动下注", [
+            Pops("你 押 【哪个】？", 540, 470, 96, at=0, step=1),
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=["预报|错了", "预报|没错"], b0=1,
+                   chips=CHIPS1, sign_text="看到最后开奖"),
+        ], text_beat=0, hits=[(0, "tom", 0.8, "开盘")] + chip_hits(CHIPS1), punch=0.025,
+            note="下注：预报错了还是没错，许诺结尾揭晓 70% 的真正含义"),
         Shot(4, "早上出门|伞带还是不带？", "生活情境", [
             Icon("door", 250, 900, 360, color=ACC, at=0, enter="fade"),
             Fig(560, A.GROUND_Y, 320, at=0, pose="stand", mood="worried", hair="short", sfx="wood_low",

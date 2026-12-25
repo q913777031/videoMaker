@@ -4,7 +4,7 @@ from adler import kit as K
 from adler.core import Bubble, Card, Counter, Custom, Fig, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, ask, drop, episode, quote, slam, tip, chip_hits, neon_acc
 
 ACC = neon_acc(6, "#2F8A8A")
 REFS = [BOOK, "Kahneman (2011). Thinking, Fast and Slow, ch.17.",
@@ -15,6 +15,8 @@ RANDOM = [72, 81, 66, 93, 75, 69, 84, 57, 77, 74]
 
 def _x(i, n=5, w=800):
     return 540 - w / 2 + (i + 0.5) * w / n
+
+CHIPS = [(5, 0), (6, 0), (7, 1)]
 
 
 def build():
@@ -32,9 +34,11 @@ def build():
             Label("骂！", _x(3), 760, 42, at=7, fill=K.RED, sfx="wood_high"),
         ], hits=[(0, "wood_low", 0.6, "1月"), (2, "ding", 0.7, "2月"), (4, "rim", 0.8, "3月"), (6, "rim", 0.8, "4月"),
                  (8, "ding", 0.7, "5月")], punch=0.02, note="同事月度业绩（示意）"),
-        Shot(2, "难道骂人|比夸人更管用？", "互动小游戏", [
-            Pops("骂 比 夸|更 【管用】？", 540, 700, 110, at=0, step=1),
-        ], text_beat=0, note="追问"),
+        Shot(2, "难道骂人|比夸人更管用？", "互动下注", [
+            Pops("骂 比 夸 更 【管用】？", 540, 470, 84, at=0, step=1),
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=["骂|更管用", "只是|运气"], b0=2, chips=CHIPS,
+                   sign_text="看到最后开奖"),
+        ], text_beat=0, hits=[(0, "tom", 0.8, "开盘")] + chip_hits(CHIPS), punch=0.025, note="下注：骂更管用还是运气"),
         drop("均值回归", "Regression to the Mean", "特别好或特别差之后|下一次往中间靠", "实力 运气 平均", size=190),
         Shot(4, "成绩=实力+运气|运气不会一直站你这边", "机制示意", [
             Custom(A.bars, x=540, y=820, at=0, enter="none", w=880, h=440, vmax=100, fmt="{:.0f}", ref=75, bw=56, vsize=34, lsize=28,

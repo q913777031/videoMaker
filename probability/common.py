@@ -63,3 +63,29 @@ def tip(text, words, size=110):
     """回报：今晚就能做的小动作，口诀逐词砸出 + 光束 + 掌声星光。"""
     return Shot(2, text, "小方法", [Rays(540, 760, 520, at=0, alpha=0.2), Pops(words, 540, 760, size, at=0, step=1, gap=30),
                                    Spark(540, 760, at=5, sfx="clap")], text_beat=0, punch=0.025, note="小方法口诀")
+
+
+# ---------------------------------------------------------------- 霓虹赌桌：下注开场
+
+from adler.core import Custom  # noqa: E402
+
+from . import art as _A  # noqa: E402
+
+
+def chip_hits(chips, gain=0.8):
+    """筹码落桌音效：每个筹码落定拍一下木块高音（落定帧 = 拍点）。"""
+    return [(b, "wood_high", gain, f"押注·{i + 1}") for i, (b, _) in enumerate(chips)]
+
+
+def bet_shot(text, question, zones, chips, tag="互动下注", note="下注：押哪个", qsize=80, close=12, y=950):
+    """4 小节下注镜头：问题逐词砸出（第 0 拍起），下注区第 2 拍起逐个闪亮，筹码按 chips 落桌，第 close 拍封盘（闪白 + 震屏）。"""
+    hits = [(0, "tom", 0.8, "开盘")] + chip_hits(chips) + [(close, "kick", 0.9, "封盘")]
+    return Shot(4, text, tag, [
+        Pops(question, 540, 470, qsize, at=0, step=1),
+        Custom(_A.bet, x=540, y=y, at=0, enter="none", zones=zones, b0=2, chips=chips, close=close),
+    ], hits=hits, flashes=[close], shake=[(close, 12.0)], punch=0.025, note=note)
+
+
+def settled(chips):
+    """把上一镜的筹码改成“镜头开始前已落定”（用于揭晓镜头）。"""
+    return [(b - 40, z) for b, z in chips]

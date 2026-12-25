@@ -6,7 +6,7 @@ from adler import kit as K
 from adler.core import Arrow, Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, ask, drop, episode, quote, slam, tip, chip_hits, neon_acc
 
 ACC = neon_acc(5, "#8A5A3C")
 REFS = [BOOK, "Messerli (2012). Chocolate consumption, cognitive function, and Nobel laureates. NEJM.",
@@ -18,6 +18,8 @@ PTS = sorted((x, max(0.03, min(0.97, 0.08 + 0.8 * x + _r.gauss(0, 0.11)))) for x
 
 def _choc(c, g, t, d):
     A.chocolate(c, 0, 0, 260, 1, -8)
+
+CHIPS = [(4, 0), (5, 1), (6, 0)]
 
 
 def build():
@@ -33,10 +35,11 @@ def build():
             Label("真的有关！", 540, 1170, 48, at=12, fill=K.RED, sfx="rim"),
         ], hits=[(0, "wood_low", 0.6, "点"), (4, "wood_low", 0.6, "点"), (8, "wood_low", 0.6, "点"),
                  (10, "rim", 0.9, "趋势线")], punch=0.02, note="23 国散点（位置示意）"),
-        Shot(2, "那多吃巧克力|就能变聪明吗？", "互动小游戏", [
-            Icon("question", 540, 700, 260, color=ACC, at=0, sfx="tom"),
-            Pops("真是 巧克力 的 【功劳】？", 540, 1040, 72, at=2, step=1),
-        ], text_beat=0, note="追问"),
+        Shot(2, "那多吃巧克力|就能变聪明吗？", "互动下注", [
+            Pops("真是 巧克力 的 【功劳】？", 540, 470, 76, at=0, step=1),
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=["巧克力|立功", "另有|原因"], b0=2, chips=CHIPS,
+                   sign_text="看到最后开奖"),
+        ], text_beat=0, hits=[(0, "tom", 0.8, "开盘")] + chip_hits(CHIPS), punch=0.025, note="下注：巧克力立功还是另有原因"),
         drop("相关≠因果", "Correlation ≠ Causation", "一起变化|不代表谁导致谁", "第三方 反向 巧合", size=150),
         Shot(4, "背后可能藏着第三个原因：|国家更富裕", "机制示意", [
             Card("国家富裕", 540, 470, 60, at=0, fill=K.GOLD, color=K.PAPER, sfx="kick"),

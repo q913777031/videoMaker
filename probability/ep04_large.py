@@ -4,11 +4,12 @@ from adler import kit as K
 from adler.core import Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, ask, drop, episode, quote, slam, tip, bet_shot, settled, neon_acc
 
 ACC = neon_acc(4, "#D08B2E")
 REFS = [BOOK, "Croson & Sundali (2005). The gambler's fallacy and the hot hand. J. Risk and Uncertainty."]
 OPTS = ["正面", "反面", "一样"]
+CHIPS = [(5, 0), (6, 0), (7, 2), (8, 0), (9, 1), (10, 0)]      # 多数人押正面（示意）
 
 
 def build():
@@ -16,14 +17,10 @@ def build():
         ask("连抛 5次|全是 【反面】", [
             Custom(A.coins, x=540, y=930, at=0, enter="none", seq="反反反反反", b0=1, step=1, s=150),
         ], note="钩子：5 枚硬币全是反面", y=480),
-        Shot(4, "第6次，你押哪个？", "互动小游戏", [
-            Custom(A.countdown, x=540, y=470, at=0, enter="none"),
-            Custom(A.options, x=540, y=880, at=0, enter="none", items=OPTS, b0=1, right=2),
-            Pops("下一次 押 【哪个】？", 540, 1170, 70, at=8, step=1),
-        ], hits=[(0, "wood_high", 0.9, "3"), (2, "wood_high", 0.9, "2"), (4, "rim", 1.0, "1"), (6, "kick", 0.9, "时间到")],
-            flashes=[6], shake=[(6, 12.0)], punch=0.025, note="三选一"),
+        bet_shot("第6次，你押哪个？", "下一次 押 【哪个】？", OPTS, CHIPS, note="下注三选一：第 6 次"),
         Shot(2, "正反还是各一半|但多数人会押正", "互动小游戏", [
-            Custom(A.options, x=540, y=880, at=0, enter="none", items=OPTS, b0=-20, right=2, pick=1),
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=OPTS, b0=-20, chips=settled(CHIPS), right=2, pick=1,
+                   sign_text="开奖"),
             Pops("还是 【50%】", 540, 520, 96, at=2, step=1),
         ], text_beat=0, hits=[(1, "ding", 0.9, "揭晓")], note="揭晓：仍是一半"),
         drop("大数定律", "Law of Large Numbers", "规律藏在很多次里|不在下一次", "独立 大量 稳定", size=190),

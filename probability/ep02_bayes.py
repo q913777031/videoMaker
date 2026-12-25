@@ -4,11 +4,12 @@ from adler import kit as K
 from adler.core import Bubble, Card, Counter, Custom, Fig, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, ask, drop, episode, quote, slam, tip, bet_shot, settled, neon_acc
 
 ACC = neon_acc(2, "#C0504D")
 REFS = [BOOK, "Gigerenzer et al. (2007). Helping doctors and patients make sense of health statistics. PSPI."]
 OPTS = ["90%", "50%", "10%"]
+CHIPS = [(5, 0), (6, 0), (7, 1), (8, 0), (9, 1), (10, 2)]      # 多数人押 90%（示意）
 
 
 def build():
@@ -16,14 +17,10 @@ def build():
         ask("体检 结果|【阳性】！", [
             Custom(A.report, x=540, y=900, at=0, enter="pop", stamp=4),
         ], hits=[(4, "rim", 1.0, "阳性印章")], note="钩子：体检报告盖上阳性"),
-        Shot(4, "这种检查九成能查出病|真得病的概率多大？", "互动小游戏", [
-            Custom(A.countdown, x=540, y=470, at=0, enter="none"),
-            Custom(A.options, x=540, y=880, at=0, enter="none", items=OPTS, b0=1, right=2),
-            Pops("你 选 【哪个】？", 540, 1170, 70, at=8, step=1),
-        ], hits=[(0, "wood_high", 0.9, "3"), (2, "wood_high", 0.9, "2"), (4, "rim", 1.0, "1"), (6, "kick", 0.9, "时间到")],
-            flashes=[6], shake=[(6, 12.0)], punch=0.025, note="倒计时三选一"),
+        bet_shot("这种检查九成能查出病|真得病的概率多大？", "你 押 【哪个】？", OPTS, CHIPS, note="下注三选一：真得病的概率"),
         Shot(2, "看到最后|你会算出这个数", "互动小游戏", [
-            Custom(A.options, x=540, y=880, at=0, enter="none", items=OPTS, b0=-20, right=2, pick=1),
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=OPTS, b0=-20, chips=settled(CHIPS), right=2, pick=1,
+                   sign_text="开奖"),
             Pops("答案 只有 约 【10%】", 540, 520, 80, at=2, step=1),
         ], text_beat=0, hits=[(1, "ding", 0.9, "揭晓")], note="揭晓：约 1/10"),
         drop("贝叶斯", "Bayes' Rule", "新证据要和|原来的【基础比例】一起看", "先验 证据 更新", size=200),

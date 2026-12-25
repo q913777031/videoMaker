@@ -4,11 +4,13 @@ from adler import kit as K
 from adler.core import Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, ask, drop, episode, quote, slam, tip, chip_hits, neon_acc
 
 ACC = neon_acc(8, "#5B5FC7")
 REFS = [BOOK, "Shannon (1951). Prediction and entropy of printed English. BSTJ.",
         "Kalai, Nachum, Vempala & Zhang (2025). Why language models hallucinate. arXiv."]
+
+CHIPS = [(2, 0), (3, 0), (4, 1)]
 
 
 def build():
@@ -23,9 +25,11 @@ def build():
             Label("挑一个，接着猜", 540, 1180, 48, at=10, fill=ACC, sfx="ding"),
         ], hits=[(0, "wood_low", 0.7, "今天"), (2, "wood_high", 0.7, "候选"), (3, "wood_high", 0.7, "候选"),
                  (4, "wood_high", 0.7, "候选")], punch=0.02, note="候选词概率（示意）"),
-        Shot(2, "它不是在查资料|是在接龙", "互动小游戏", [
-            Pops("它 在 【猜】|不是 在 查", 540, 700, 110, at=0, step=1),
-        ], text_beat=0, note="揭晓"),
+        Shot(2, "它不是在查资料|是在接龙", "互动下注", [
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=["它在|查资料", "它在|猜"], b0=0, chips=CHIPS,
+                   right=1, pick=5),
+            Pops("它 在 【猜】", 540, 470, 110, at=5, step=1),
+        ], text_beat=0, hits=chip_hits(CHIPS) + [(5, "ding", 0.9, "开奖")], punch=0.025, note="下注后当场开奖：它在猜"),
         drop("猜下一个词", "Next-token Prediction", "大模型的本事|就是猜下一个词", "概率 接龙 采样", size=150),
         Shot(4, "生日这种冷门事实|每个答案概率都很低", "机制示意", [
             Card("王教授生日是___", 540, 460, 48, at=0, sfx="wood_low"),

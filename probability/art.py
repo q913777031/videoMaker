@@ -6,7 +6,7 @@ import skia
 
 from adler import fx
 from adler import kit as K
-from engine.gfx import clamp01, ease_in, ease_out
+from engine.gfx import clamp01, ease_in, ease_out, ease_out_back
 
 GROUND_Y = 1130
 RAIN = "#4F86B8"
@@ -381,3 +381,136 @@ def chocolate(c, x, y, s, alpha=1.0, rot=0.0):
             for j in range(2):
                 K.rr(c, (i - 1) * s * 0.3, (j - 0.5) * s * 0.27, s * 0.25, s * 0.22, s * 0.03, "#7A4A33", alpha)
         K.poly(c, [(s * 0.2, -s * 0.31), (s * 0.5, -s * 0.31), (s * 0.5, -s * 0.05)], "#D8D8D8", alpha)
+
+
+# ---------------------------------------------------------------- 霓虹赌桌：下注开场
+
+BET_COLS = ["#FF3FA8", "#38F3FF", "#FFC83D"]
+CHIP_COLS = ["#FF4D6D", "#3D7BFF", "#FFC83D", "#3DFFA0"]
+
+
+def _flick(dt: float) -> float:
+    """灯管点亮：前 0.35 秒闪两下再常亮；dt<0 为灭。"""
+    if dt < 0:
+        return 0.0
+    if dt > 0.35:
+        return 1.0
+    return (0.9, 0.15, 1.0, 0.3, 1.0, 1.0, 1.0)[int(dt / 0.05)]
+
+
+def _neon_rr(c, w, h, r, color, a, width=8.0):
+    if a <= 0:
+        return
+    rect = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-w / 2, -h / 2, w, h), r, r)
+    c.drawRRect(rect, K.paint(color, 0.5 * a, width * 3, width * 2.2))
+    c.drawRRect(rect, K.paint(color, a, width, width * 0.4))
+    c.drawRRect(rect, K.paint(K.mix(color, "#FFFFFF", 0.6), a, width * 0.4))
+
+
+def _neon_text(c, s, x, y, size, color, a):
+    if a <= 0:
+        return
+    K.text(c, s, x, y, size, "black", color, 0.5 * a, glow=(color, size * 0.4))
+    K.text(c, s, x, y, size, "black", K.mix(color, "#FFFFFF", 0.5), a, glow=(color, size * 0.12))
+
+
+def _chip(c, x, y, s, color, a=1.0):
+    K.dot(c, x, y + s * 0.09, s * 0.5, "#000000", 0.45 * a)
+    K.dot(c, x, y, s * 0.5, color, a)
+    for i in range(8):
+        ang = i * math.pi / 4
+        K.dot(c, x + math.cos(ang) * s * 0.4, y + math.sin(ang) * s * 0.4, s * 0.07, "#FFFFFF", 0.9 * a)
+    K.ring(c, x, y, s * 0.3, "#FFFFFF", s * 0.05, 0.8 * a)
+
+
+def bet(c, g, el_t, d):
+    """霓虹赌桌：zones 个下注区第 b0+j 拍依次闪亮登场；chips [(拍, 区)] 的筹码在该拍落定（落定帧 = 拍点，之前 0.25 秒从上方坠落）；
+    close 拍盖“封盘！”章；pick 拍起 right（序号或序号列表）中奖区金光放大、其余变暗。拍为负表示镜头开始前已发生。"""
+    zones = d["zones"]
+    n = len(zones)
+    W_, H_ = d.get("w", 1000), d.get("h", 580)
+    zw = min(330.0, (W_ - 120) / n - 24)
+    zh = d.get("zh", 330)
+    a0 = clamp01((g.since(d.get("at_table", 0)) + 0.3) / 0.3)
+    # 毡面
+    c.drawOval(skia.Rect.MakeXYWH(-W_ / 2, -H_ / 2, W_, H_), K.paint("#0A3A2B", 0.95 * a0))
+    c.drawOval(skia.Rect.MakeXYWH(-W_ / 2 + 26, -H_ / 2 + 22, W_ - 52, H_ - 44), K.paint("#0F5A40", 0.5 * a0))
+    c.drawOval(skia.Rect.MakeXYWH(-W_ / 2, -H_ / 2, W_, H_), K.paint("#FFC83D", 0.75 * a0, 6, 3))
+    for i in range(18):                     # 桌沿跑马灯
+        ang = i / 18 * math.tau
+        on = (i + int(g.t * 8)) % 3 == 0
+        px, py = math.cos(ang) * (W_ / 2 + 22), math.sin(ang) * (H_ / 2 + 18)
+        K.dot(c, px, py, 8, "#FFC83D" if on else "#5A4410", a0)
+        if on:
+            fx.glow(c, px, py, 34, "#FFC83D", 0.5 * a0)
+    pick = d.get("pick")
+    right = d.get("right", 0)
+    rights = right if isinstance(right, (list, tuple)) else [right]
+    picked = pick is not None and g.since(pick) >= 0
+    xs = [(j - (n - 1) / 2) * (zw + 24) for j in range(n)]
+    cols = d.get("colors", BET_COLS)
+    for j, label in enumerate(zones):
+        st = g.since(d.get("b0", 0) + j)
+        if st < 0:
+            continue
+        k = _flick(st)
+        sc = ease_out_back(clamp01(st / 0.3))
+        col = cols[j % len(cols)]
+        if picked:
+            win = j in rights
+            sc *= 1 + 0.1 * ease_out(clamp01(g.since(pick) / 0.3)) if win else 0.94
+            k *= 1.0 if win else 0.35
+            if win:
+                col = "#FFC83D"
+                fx.glow(c, xs[j], 0, zw * 1.1, "#FFC83D", 0.35 + 0.2 * g.pulse(5))
+        with K.at(c, xs[j], 0, 0, sc):
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-zw / 2, -zh / 2, zw, zh), 26, 26), K.paint("#06261C", 0.7 * k))
+            _neon_rr(c, zw, zh, 26, col, k, 7)
+            lines = label.split("|")
+            size = min(58.0, 58 * (zw - 40) / max(K.text_w(s, 58, "black") for s in lines))
+            for i, s in enumerate(lines):
+                _neon_text(c, s, 0, -zh * 0.2 + (i - (len(lines) - 1) / 2) * size * 1.15, size, col, k)
+    # 筹码
+    stacks = [0] * n
+    for idx, (b, z) in enumerate(d.get("chips", ())):
+        dt = g.since(b)
+        i = stacks[z]
+        stacks[z] += 1
+        if dt < -0.25:
+            continue
+        x = xs[z] + ((-1) ** i) * (22 + (i // 2) * 30)
+        y = zh * 0.26 - (i // 2) * 12
+        colr = CHIP_COLS[idx % len(CHIP_COLS)]
+        a = 0.45 if picked and z not in rights else 1.0
+        if dt < 0:
+            yy = y - 520 * (1 - ease_in(1 + dt / 0.25))
+            _chip(c, x, yy, 92, colr)
+        else:
+            _chip(c, x, y - 24 * math.exp(-dt * 9) * abs(math.sin(dt * 18)), 92, colr, a)
+            if dt < 0.8:
+                fx.sparks(c, x, y, dt, ["#FFC83D", "#FFFFFF", cols[z % len(cols)]], 12, idx * 7 + 3, 190, 15)
+    if picked:
+        for j in rights:
+            k = ease_out_back(clamp01(g.since(pick) / 0.3))
+            K.icon(c, "check", xs[j] + zw / 2 + 4, -zh / 2 - 14, 96 * k, K.GREEN, clamp01(k), 0.5)
+    # 封盘章
+    cb = d.get("close")
+    if cb is not None and g.since(cb) >= 0 and not picked:
+        dt = g.since(cb)
+        k = clamp01(dt / 0.1)
+        txt = d.get("close_text", "封盘！")
+        w = K.text_w(txt, 96, "black") + 110
+        with K.at(c, 0, -zh * 0.05, -8, 1.7 - 0.7 * ease_in(clamp01(dt / 0.14))):
+            K.rr(c, 0, 0, w, 150, 34, "#1A0610", 0.85 * k)
+            _neon_rr(c, w, 150, 34, "#FF4D6D", k, 8)
+            _neon_text(c, txt, 0, 0, 96, "#FF4D6D", k)
+    # 下注时间招牌
+    tb = d.get("sign_at", d.get("b0", 0))
+    if d.get("sign", True) and g.since(tb) >= 0:
+        k = _flick(g.since(tb))
+        txt = d.get("sign_text", "下注时间")
+        w = K.text_w(txt, 40, "black") + 70
+        with K.at(c, 0, -H_ / 2 - 6):
+            K.rr(c, 0, 0, w, 74, 37, "#12051F", 0.9 * k)
+            _neon_rr(c, w, 74, 37, "#FF3FA8", k, 5)
+            _neon_text(c, txt, 0, 0, 40, "#FF3FA8", k)

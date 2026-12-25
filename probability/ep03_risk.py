@@ -4,12 +4,14 @@ from adler import kit as K
 from adler.core import Card, Counter, Custom, Icon, Label, Pops, Shot, Spark, end_shot
 
 from . import art as A
-from .common import BOOK, ask, drop, episode, quote, slam, tip, neon_acc
+from .common import BOOK, ask, drop, episode, quote, slam, tip, bet_shot, settled, neon_acc
 
 ACC = neon_acc(3, "#7A5BA6")
 REFS = [BOOK, "Gigerenzer et al. (2007). Helping doctors and patients make sense of health statistics. PSPI.",
         "Furedi (1999). The public health implications of the 1995 ‘pill scare’. Human Reproduction Update."]
 OPTS = ["风险+100%", "7000人里多1人"]
+ZONES = ["风险|+100%", "7000人里|多1人"]
+CHIPS = [(5, 0), (6, 0), (7, 1), (8, 0), (9, 0), (10, 1)]      # 多数人觉得“翻倍”更吓人（示意）
 
 
 def build():
@@ -18,16 +20,10 @@ def build():
             Custom(A.phone_screen, x=540, y=900, at=0, enter="pop", title="热点新闻",
                    lines=[(2, "某药：血栓风险翻倍！", True), (4, "已有人连夜停药……", False)]),
         ], hits=[(2, "rim", 0.9, "新闻"), (4, "wood_high", 0.7, "停药")], note="钩子：手机推送“风险翻倍”"),
-        Shot(4, "3秒内选：|哪句话更吓人？", "互动小游戏", [
-            Custom(A.countdown, x=540, y=470, at=0, enter="none"),
-            Custom(A.options, x=540, y=880, at=0, enter="none", items=OPTS, b0=1, w=420, size=56,
-                   colors=[K.RED, K.GREEN], right=0),
-            Pops("哪句 更 【吓人】？", 540, 1170, 70, at=8, step=1),
-        ], hits=[(0, "wood_high", 0.9, "3"), (2, "wood_high", 0.9, "2"), (4, "rim", 1.0, "1"), (6, "kick", 0.9, "时间到")],
-            flashes=[6], shake=[(6, 12.0)], punch=0.025, note="二选一"),
+        bet_shot("押一句：|哪句话更吓人？", "哪句 更 【吓人】？", ZONES, CHIPS, note="下注二选一：哪句更吓人"),
         Shot(2, "其实两句|说的是同一件事", "互动小游戏", [
-            Custom(A.options, x=540, y=880, at=0, enter="none", items=OPTS, b0=-20, w=420, size=56,
-                   colors=[K.RED, K.GREEN]),
+            Custom(A.bet, x=540, y=950, at=0, enter="none", zones=ZONES, b0=-20, chips=settled(CHIPS), right=[0, 1],
+                   pick=1, sign_text="开奖"),
             Pops("两句 是 【同一件事】", 540, 520, 84, at=1, step=1),
         ], text_beat=0, note="揭晓：同一组数字的两种说法"),
         drop("相对风险", "Relative Risk", "同一个数字|换种说法就换了心情", "相对 绝对 基数", size=190),
